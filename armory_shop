@@ -1,0 +1,162 @@
+import random
+#chửi khách
+def random_insult():
+    return random.choice([
+        "nhập đúng số đi thằng ngu",
+        "mày có biết đọc ko thằng ngu",
+        "đéo biết đọc à thằng ngu",
+        "nhập cho đúng số đi thằng ngu",
+        "cho bố mày cái địa chỉ",
+    ])
+
+
+# Quản lý giá đạn và tính tiền (phiên bản sửa & cải tiến)
+
+ammo_catalog = {
+    ".50 AE": 46000,
+    "9mm x19": 24000,
+    "7.62×51 NATO": 36000,
+    "7.62×39mm": 14400,
+    "7.62×54R": 19200,
+    "5.56×45mm NATO": 12000,
+    ".50 BMG": 240000,
+}
+
+# Danh sách súng nhóm theo kiểu đạn: mỗi phần tử là (tên súng, giá)
+guns_by_ammo = {
+    ".50 AE": [
+        ("Desert Eagle", 60000000),
+    ],
+    "9mm x19": [
+        ("Glock 26", 5280000),
+        ("Glock 19", 6240000),
+        ("Glock 17", 6720000),
+        ("Heckler & Koch MP5", 28800000),         # SMG vẫn dùng 9mm
+        ("CZ Scorpion EVO 3 (9mm variant)", 21600000),
+        ("PP-19-01 Vityaz", 19200000),
+    ],
+    "7.62×51 NATO": [
+        (".308 Winchester (rifle)", 21600000),
+        ("M14", 60000000),
+        ("FN FAL", 48000000),
+        ("HK G3", 48000000),
+    ],
+    "7.62×39mm": [
+        ("AK-47", 14400000),
+        ("SKS", 8400000),
+    ],
+    "7.62×54R": [
+        ("Mosin-Nagant", 7200000),
+        ("Dragunov (SVD)", 84000000),
+        ("PKM", 108000000),
+    ],
+    "5.56×45mm NATO": [
+        ("M4A1", 28800000),
+        ("M249", 288000000),
+        ("AR-15", 21600000),
+        ("FN SCAR", 43200000),
+    ],
+    ".50 BMG": [
+        ("Barrett .50 cal", 480000000),
+    ],
+}
+
+def show_ammo_menu():
+    print("\n--- Danh sách loại đạn ---")
+    for i, (name, price) in enumerate(ammo_catalog.items(), start=1):
+        print(f"{i}. {name} — Giá: {price} đơn vị/viên")
+    print("0. Thoát")
+
+def get_ammo_choice():
+    ammo_list = list(ammo_catalog.keys())
+    while True:
+        try:
+            show_ammo_menu()
+            choice = int(input("\nChọn loại đạn (nhập số): "))
+            if choice == 0:
+                return None
+            if 1 <= choice <= len(ammo_list):
+                return ammo_list[choice-1]
+            print(random_insult())
+
+        except ValueError:
+            print(random_insult())
+
+
+def get_positive_int(prompt):
+    while True:
+        try:
+            v = int(input(prompt))
+            if v < 0:
+                print(random_insult())
+    
+                continue
+            return v
+        except ValueError:
+            print(random_insult())
+def show_guns_for_ammo(ammo_name):
+    guns = guns_by_ammo.get(ammo_name, [])
+    if not guns:
+        print(random_insult())
+        return None
+    print(f"\n--- Danh sách súng dùng {ammo_name} ---")
+    for i, (gname, gprice) in enumerate(guns, start=1):
+        print(f"{i}. {gname} — Giá: {gprice} đơn vị")
+    print("0. Không mua súng / Quay lại menu trước")
+
+    while True:
+        try:
+            choice = int(input("Chọn số súng muốn mua (hoặc 0 để không mua): "))
+            if choice == 0:
+                return None
+            if 1 <= choice <= len(guns):
+                return guns[choice-1]  # trả về (tên, giá)
+            print(random_insult())
+        except ValueError:
+            print(random_insult())
+
+def main():
+    print("---- Cửa hàng vũ khí ----")
+    while True:
+        ammo_name = get_ammo_choice()
+        if ammo_name is None:
+            print("Hẹn gặp lại!")
+            break
+
+        unit_price = ammo_catalog[ammo_name]
+        qty = get_positive_int(f"Nhập số lượng đạn {ammo_name} cần: ")
+
+        ammo_total = unit_price * qty
+        print(f"\nBạn đã chọn: {ammo_name}")
+        print(f"Đơn giá: {unit_price} vnđ/viên")
+        print(f"Số lượng: {qty}")
+        print(f"Tổng tiền đạn: {ammo_total} vnđ")
+
+        # Hỏi có muốn mua súng cùng loại đạn không
+        buy_gun = input("Bạn có muốn xem/mua súng dùng loại đạn này không? (y/n): ").strip().lower()
+        gun_selected = None
+        gun_total = 0
+        if buy_gun == 'y':
+            chosen = show_guns_for_ammo(ammo_name)
+            if chosen:
+                gun_name, gun_price = chosen
+                gun_qty = get_positive_int(f"Nhập số lượng '{gun_name}' muốn mua: ")
+                gun_total = gun_price * gun_qty
+                gun_selected = (gun_name, gun_qty, gun_price)
+
+        grand_total = ammo_total + gun_total
+        print("\n--- Hóa đơn ---")
+        print(f"Đạn: {ammo_name} x{qty} = {ammo_total} vnđ")
+        if gun_selected:
+            print(f"Súng: {gun_selected[0]} x{gun_selected[1]} (đơn giá {gun_selected[2]}) = {gun_total} vnđ")
+        else:
+            print("Không mua súng.")
+        print(f"TỔNG CỘNG: {grand_total} vnđ\n")
+
+        cont = input("Bạn muốn mua tiếp không? (y để tiếp / bất kỳ phím khác để thoát): ").strip().lower()
+        if cont != 'y':
+            print("Cảm ơn! Hẹn gặp lại.")
+            break
+
+if __name__ == "__main__":
+    main()
